@@ -8,6 +8,10 @@ Ask questions about a PDF and verify the answer on the cited page. Marginalia pu
 
 [Watch or download the demo](demo/marginalia-demo.mp4).
 
+## Live Demo
+
+[Try Marginalia](https://marginalia.marginalia-demo.workers.dev/) — try the sample document or upload your own PDF, ask a question, and click a citation to open the source page.
+
 ## What you can do
 
 - Search the NIST and DOE sample documents or add a text-based PDF up to 20 MB.

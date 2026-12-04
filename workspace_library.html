@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marginalia · PDF Research Workspace</title>
+<style>
+:root{--paper:#f8f5ed;--white:#fffcf5;--ink:#242722;--muted:#615e54;--line:#d9d2c3;--rail:#252922;--amber:#f0ca79;--rust:#9e4a36;--serif:Georgia,serif;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box} body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,sans-serif} button,input,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:wait;opacity:.65} a{color:inherit}button:focus-visible,a:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #ab613a;outline-offset:3px}
+.shell{display:grid;grid-template-columns:224px minmax(335px,1fr) minmax(335px,1.15fr);min-height:100vh}
+aside{background:var(--rail);color:#f8f4e8;padding:29px 18px;display:flex;flex-direction:column;gap:22px}
+.brand{font:italic 31px/1 var(--serif);letter-spacing:-.05em} .brand::after{content:"";display:block;background:var(--amber);width:26px;height:2px;margin-top:14px}
+.caption{font:11px/1.5 var(--mono);letter-spacing:.11em;text-transform:uppercase}
+#files{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px}
+.doc{width:100%;background:transparent;color:#eeeae0;border:1px solid transparent;text-align:left;padding:10px;overflow-wrap:anywhere}
+.doc[aria-current=true]{border-color:#6d6e59;background:#3b4034;border-left:3px solid var(--amber);padding-left:8px}
+.doc-row{position:relative;display:flex;align-items:stretch}
+.doc-row .doc{min-width:0;flex:1}
+.doc-menu{position:relative;align-self:center;flex:none}
+.doc-menu summary{list-style:none;cursor:pointer;color:#eeeae0;border:1px solid transparent;padding:3px 6px}
+.doc-menu summary::-webkit-details-marker{display:none}
+.doc-menu[open] summary,.doc-menu summary:hover{border-color:#858779}
+.remove-pdf{position:absolute;top:100%;right:0;z-index:2;width:max-content;padding:7px 10px;border:1px solid #858779;background:#faf7ed;color:#642e23}
+.doc small{display:block;color:#d0c9b9;font-size:11px;margin-top:3px}
+.upload{border:1px solid #858779;color:inherit;background:transparent;padding:9px 10px;text-align:left;width:100%}
+#upload-status{font-size:12px;color:#e4d4b7;margin:7px 0 0;min-height:18px}
+.desk{padding:clamp(24px,4vw,55px);min-width:0}
+h1{font:normal clamp(44px,5vw,76px)/.95 var(--serif);letter-spacing:-.06em;margin:0 0 24px}
+.desk:has(#response:not([hidden])) h1{font-size:clamp(32px,3.4vw,51px);margin-bottom:17px}
+.desk:has(#response:not([hidden])) h1 br{display:none}
+#question{min-height:106px;width:100%;border:1px solid var(--line);background:var(--white);color:var(--ink);padding:12px;resize:vertical;margin:6px 0}
+.toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.primary{border:1px solid var(--rail);background:var(--rail);color:white;padding:9px 16px}
+.state{color:var(--muted);font-size:13px}
+#examples{margin:22px 0;color:var(--muted)}
+#examples button{display:block;border:0;background:none;padding:6px 0;text-align:left;color:var(--rust);text-decoration:underline;text-underline-offset:3px}
+#response{margin-top:28px;border-top:2px solid var(--ink);padding-top:15px}h2{font:normal 30px/1.1 var(--serif);margin:0 0 9px}
+.answer{white-space:pre-wrap;overflow-wrap:anywhere}
+#evidence{margin-top:20px;display:grid;gap:8px}.cite{background:var(--white);border:1px solid var(--line);border-left:3px solid var(--amber);padding:10px;text-align:left;color:var(--ink);overflow-wrap:anywhere}
+.cite:hover{background:#fff1cf}.cite strong{display:block;font:12px var(--mono);margin-bottom:6px;color:#724526}
+#rating{border-top:1px solid var(--line);margin-top:20px;padding-top:10px}
+#rating button,.quiet{background:none;border:1px solid var(--line);padding:6px 9px;color:var(--ink)}#rating button[aria-pressed=true]{background:var(--amber)}
+.reader{border-left:1px solid var(--line);background:#ebe7dc;min-width:0;padding:17px;display:flex;flex-direction:column;gap:10px;position:sticky;top:0;height:100vh}
+.reader-head{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:36px}
+.reader-label{min-width:0;overflow-wrap:anywhere} #reader-title{display:block;font:normal 17px var(--serif)}
+iframe{border:1px solid #c4bdad;background:var(--white);width:100%;flex:1;min-height:260px}
+#quote{max-height:114px;overflow:auto;background:#fff0c6;border-left:3px solid #c58a40;margin:0;padding:9px;font-size:13px;overflow-wrap:anywhere}
+#page-image-frame{flex:1;min-height:0;overflow:auto;background:#e2ded1;border:1px solid #c4bdad}
+#page-image{display:block;width:100%;height:auto}
+#preview-error{padding:12px}
+[hidden]{display:none!important}
+@media(max-width:1050px){.shell{grid-template-columns:184px minmax(290px,1fr) minmax(250px,1fr)}.desk{padding:26px}.reader{padding:12px}}
+@media(max-width:760px){.shell{display:block}aside{padding:18px;gap:12px}#files{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}.reader{position:static;height:70vh;border-left:0;border-top:1px solid var(--line)}}
+</style></head>
+<body><div class="shell">
+<aside aria-label="Document library">
+<div class="brand">Marginalia</div>
+<div><div class="caption">Documents</div><ul id="files"></ul></div>
+<div><button class="upload" id="upload" type="button">＋ Add PDF</button><input id="file" type="file" accept=".pdf,application/pdf" hidden><p id="upload-status" role="status"></p></div>
+</aside>
+<main class="desk">
+<h1>Ask the<br> document.</h1>
+<form id="form"><label for="question" class="caption">Your question</label><textarea id="question" required maxlength="2000" placeholder="What would you like to find?"></textarea>
+<div class="toolbar"><button class="primary" id="ask" type="submit">Find answer</button><span class="state" id="progress" role="status"></span></div></form>
+<div id="examples"><span class="caption">Try a question</span><button type="button" data-doc="nist">What does data governance mean?</button><button type="button" data-doc="doe">What is Power Usage Effectiveness (PUE)?</button></div>
+<section id="response" hidden><h2 id="heading">Answer</h2><p class="answer" id="answer"></p><div id="evidence"></div>
+<div id="rating" hidden><button type="button" data-rating="up" aria-pressed="false">Helpful</button> <button type="button" data-rating="down" aria-pressed="false">Unhelpful</button> <span id="vote-status" class="state" role="status"></span></div></section>
+</main>
+<section class="reader" aria-label="Source viewer">
+<div class="reader-head"><div class="reader-label"><div class="caption" id="reader-page">Source PDF</div><strong id="reader-title">Select a document</strong></div><a id="open" class="quiet" target="_blank" rel="noopener" hidden>Open PDF ↗</a></div>
+<iframe id="pdf" title="Source PDF preview"></iframe><div id="page-image-frame" hidden><img id="page-image" alt=""><p id="preview-error" role="status" hidden>Preview unavailable. Use Open PDF to view the cited page.</p></div><blockquote id="quote" hidden></blockquote>
+</section>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const library = new Map();
+let selected = null;
+let currentVote = null;
+let answerDocument = null;
+let removing = false;
+
+document.addEventListener("click", (event) => {
+  for (const menu of $("files").querySelectorAll("details[open]")) {
+    if (!menu.contains(event.target)) menu.open = false;
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  const menu = $("files").querySelector("details[open]");
+  if (!menu) return;
+  menu.open = false;
+  menu.querySelector("summary").focus();
+});
+
+function showPdf(id, page, quote) {
+  const doc = library.get(id);
+  if (!doc) return;
+  const source = "/source/" + encodeURIComponent(id);
+  const fullPdf = source + ".pdf" + (page ? "#page=" + page : "");
+  const preview = page ? source + "/page/" + page + ".png" : "";
+  $("reader-title").textContent = doc.title;
+  $("reader-page").textContent = page ? "PDF page " + page : "Source PDF";
+  $("pdf").hidden = Boolean(page);
+  $("page-image-frame").hidden = !page;
+  $("preview-error").hidden = true;
+  if (page) {
+    const image = $("page-image");
+    image.hidden = false;
+    image.alt = doc.title + ", PDF page " + page;
+    image.src = preview;
+    $("page-image-frame").scrollTop = 0;
+  } else {
+    $("pdf").src = fullPdf;
+    $("page-image").removeAttribute("src");
+  }
+  $("open").href = fullPdf;
+  $("open").hidden = false;
+  $("quote").textContent = (quote || "").replaceAll("\uF8E7", "—");
+  $("quote").hidden = !quote;
+}
+
+$("page-image").addEventListener("error", () => {
+  if ($("page-image-frame").hidden) return;
+  $("page-image").hidden = true;
+  $("preview-error").hidden = false;
+});
+
+function selectDocument(id) {
+  if ($("ask").disabled || !library.has(id)) return;
+  selected = id;
+  $("examples").hidden = library.get(id).kind === "Uploaded PDF";
+  for (const button of $("files").querySelectorAll(".doc")) {
+    button.setAttribute("aria-current", String(button.dataset.id === id));
+  }
+  showPdf(id);
+}
+
+function addDocument(doc) {
+  library.set(doc.id, doc);
+  const item = document.createElement("li");
+  item.className = "doc-row";
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "doc";
+  button.dataset.id = doc.id;
+  button.append(document.createTextNode(doc.title));
+  const detail = document.createElement("small");
+  detail.textContent = doc.kind;
+  button.append(detail);
+  item.append(button);
+  if (doc.kind === "Uploaded PDF") {
+    const menu = document.createElement("details");
+    menu.className = "doc-menu";
+    const trigger = document.createElement("summary");
+    trigger.textContent = "⋯";
+    trigger.setAttribute("aria-label", "Options for " + doc.title);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove-pdf";
+    remove.textContent = "Remove PDF";
+    remove.addEventListener("click", () => removeDocument(doc, item, menu));
+    menu.append(trigger, remove);
+    item.append(menu);
+  }
+  $("files").append(item);
+  button.addEventListener("click", () => selectDocument(doc.id));
+}
+
+async function removeDocument(doc, item, menu) {
+  if (removing || $("ask").disabled) {
+    $("upload-status").textContent = "Wait for the current action to finish.";
+    return;
+  }
+  if (!window.confirm('Remove "' + doc.title + '" from Marginalia? This deletes the saved copy.')) {
+    return;
+  }
+
+  removing = true;
+  menu.open = false;
+  $("upload-status").textContent = "Removing PDF…";
+  try {
+    const response = await fetch("/documents/" + encodeURIComponent(doc.id), {method:"DELETE"});
+    if (!response.ok && response.status !== 404) {
+      const data = await response.json().catch(() => ({}));
+      throw new Error(typeof data.detail === "string" ? data.detail : "Could not remove the PDF.");
+    }
+    library.delete(doc.id);
+    item.remove();
+    if (answerDocument === doc.id) {
+      $("response").hidden = true;
+      currentVote = null;
+      answerDocument = null;
+    }
+    if (selected === doc.id || $("pdf").src.includes("/source/" + doc.id + ".pdf")
+        || $("page-image").src.includes("/source/" + doc.id + "/")) {
+      selectDocument(selected === doc.id ? library.keys().next().value : selected);
+    }
+    $("upload-status").textContent = "PDF removed.";
+  } catch (error) {
+    $("upload-status").textContent = error.message;
+  } finally {
+    removing = false;
+  }
+}
+
+$("upload").addEventListener("click", () => $("file").click());
+$("file").addEventListener("change", async () => {
+  const file = $("file").files[0];
+  if (!file) return;
+  $("upload").disabled = true;
+  $("upload-status").textContent = "Indexing PDF…";
+  try {
+    const response = await fetch("/documents?name=" + encodeURIComponent(file.name), {
+      method: "POST", body: file, headers: {"Content-Type": "application/pdf"},
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Upload failed.");
+    addDocument(data);
+    selectDocument(data.id);
+    $("upload-status").textContent = "PDF ready.";
+  } catch (error) {
+    $("upload-status").textContent = error.message;
+  } finally {
+    $("file").value = "";
+    $("upload").disabled = false;
+  }
+});
+
+for (const button of $("examples").querySelectorAll("button")) {
+  button.addEventListener("click", () => {
+    if ($("ask").disabled) return;
+    selectDocument(button.dataset.doc);
+    $("question").value = button.textContent;
+    $("question").focus();
+  });
+}
+
+async function readResult(response) {
+  if (!response.ok || !response.body) throw new Error("The request could not be completed.");
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  try {
+    while (true) {
+      const {value, done} = await reader.read();
+      buffer += decoder.decode(value, {stream: !done});
+      const frames = buffer.split("\n\n");
+      buffer = frames.pop();
+      for (const frame of frames) {
+        const lines = frame.split("\n");
+        const event = lines.find(line => line.startsWith("event: "))?.slice(7);
+        const raw = lines.find(line => line.startsWith("data: "))?.slice(6);
+        if (!raw) continue;
+        const data = JSON.parse(raw);
+        if (event === "result") return data;
+        if (event === "progress") $("progress").textContent =
+          data.stage === "retrieving" ? "Finding evidence…" : "Writing answer…";
+      }
+      if (done) throw new Error("The connection closed before an answer arrived.");
+    }
+  } finally { await reader.cancel(); }
+}
+
+function render(result, doc, question) {
+  answerDocument = doc;
+  $("heading").textContent = {answered:"Answer", insufficient_evidence:"Insufficient evidence"}[result.status] || "Answer unavailable";
+  $("answer").textContent = result.answer;
+  $("evidence").replaceChildren();
+  const citations = result.citations || [];
+  for (const citation of citations) {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "cite";
+    const label = document.createElement("strong");
+    label.textContent = "PDF page " + citation.pdf_page + " ↗";
+    card.append(label, document.createTextNode(citation.quote.replaceAll("\uF8E7", "—")));
+    card.addEventListener("click", () => {
+      showPdf(doc, citation.pdf_page, citation.quote);
+      if (window.matchMedia("(max-width: 760px)").matches) {
+        document.querySelector(".reader").scrollIntoView({block: "start"});
+      }
+    });
+    $("evidence").append(card);
+  }
+  const first = citations[0];
+  if (first) showPdf(doc, first.pdf_page, first.quote);
+  const canVote = ["answered", "insufficient_evidence"].includes(result.status);
+  currentVote = canVote ? {response_id:crypto.randomUUID(), question, answer_status:result.status, answer:result.answer,citations} : null;
+  $("vote-status").textContent = "";
+  $("rating").hidden = !canVote;
+  for (const button of $("rating").querySelectorAll("button")) {
+    button.disabled = false;
+    button.setAttribute("aria-pressed","false");
+  }
+  $("response").hidden = false;
+}
+
+$("form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const question = $("question").value.trim();
+  if (!question || !selected || removing || $("ask").disabled) return;
+  const doc = selected;
+  $("ask").disabled = true;
+  $("response").hidden = true;
+  currentVote = null;
+  $("progress").textContent = "Connecting…";
+  try {
+    const response = await fetch("/ask", {method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({question,document:doc,stream:true})});
+    render(await readResult(response), doc, question);
+    $("progress").textContent = "";
+  } catch (error) { $("progress").textContent = error.message; }
+  finally { $("ask").disabled = false; }
+});
+
+const voteButtons = [...$("rating").querySelectorAll("button")];
+voteButtons.forEach(button => button.addEventListener("click", async () => {
+  const vote = currentVote;
+  if (!vote) return;
+  voteButtons.forEach(item => {item.disabled = true;});
+  $("vote-status").textContent = "Saving…";
+  try {
+    const response = await fetch("/feedback", {method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({...vote,rating:button.dataset.rating})});
+    if (!response.ok || !(await response.json()).saved) throw new Error();
+    if (currentVote !== vote) return;
+    voteButtons.forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+    $("vote-status").textContent = "Feedback saved.";
+  } catch {
+    if (currentVote === vote) $("vote-status").textContent = "Could not save feedback. Try again.";
+  } finally {
+    if (currentVote === vote) voteButtons.forEach(item => {item.disabled = false;});
+  }
+}));
+
+fetch("/documents").then(response => {
+  if (!response.ok) throw new Error();
+  return response.json();
+}).then(docs => {
+  docs.forEach(addDocument);
+  if (docs.length) selectDocument(docs[0].id);
+}).catch(() => { $("progress").textContent = "Could not load documents. Refresh to retry."; });
+</script></body></html>

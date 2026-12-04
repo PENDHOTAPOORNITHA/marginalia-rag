@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NIST Big Data Reader</title>
+  <style>
+    :root { color-scheme: light; --ink: #162f29; --muted: #475c54; --paper: #f6f5ee; --line: #cdd8cb; --green: #204f3f; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 system-ui, sans-serif; }
+    a { color: var(--green); text-underline-offset: .2em; }
+    .bar { border-bottom: 1px solid var(--line); }
+    .bar div { max-width: 850px; margin: auto; padding: 14px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+    main { max-width: 850px; margin: auto; padding: clamp(35px, 8vw, 88px) 24px; }
+    h1 { margin: 0; font: 500 clamp(2.7rem, 7vw, 5.15rem)/1 Georgia, serif; letter-spacing: -.05em; }
+    .description { color: var(--muted); margin: 18px 0 30px; }
+    form, .result { background: #fffefa; border: 1px solid var(--line); border-radius: 16px; padding: clamp(16px, 3.5vw, 28px); }
+    label { display: block; font-weight: 650; margin-bottom: 8px; }
+    textarea { display: block; width: 100%; min-height: 88px; resize: vertical; border: 1px solid #a8b9ac; border-radius: 9px; padding: 12px; color: inherit; background: white; font: inherit; }
+    textarea:focus-visible, button:focus-visible, a:focus-visible { outline: 3px solid #629c80; outline-offset: 3px; }
+    button { font: inherit; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .submit { display: flex; align-items: center; gap: 14px; margin-top: 14px; min-height: 44px; }
+    .submit button { background: var(--green); border: 0; border-radius: 8px; color: white; font-weight: 650; padding: 10px 18px; }
+    #status { color: var(--muted); font-size: .92rem; }
+    .examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 24px; }
+    .examples button { text-align: left; border: 1px solid var(--line); border-radius: 8px; background: transparent; padding: 7px 10px; color: var(--green); font-size: .9rem; }
+    h2, h3 { margin: 0 0 10px; }
+    #answer { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    #sources { margin-top: 23px; }
+    .citation { padding: 12px 13px; margin-top: 10px; border-left: 3px solid #86aa91; border-radius: 0 6px 6px 0; background: #edf3e9; }
+    .citation blockquote { margin: 8px 0 0; overflow-wrap: anywhere; }
+    .feedback { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .feedback-label { font-weight: 650; margin: 0 0 8px; }
+    .feedback-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .feedback-actions button { padding: 7px 11px; border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--green); }
+    .feedback-actions button[aria-pressed="true"] { background: var(--green); color: white; }
+    #feedback-status { font-size: .9rem; color: var(--muted); }
+    .citation mark { background: #fff0a8; color: inherit; }
+  </style>
+</head>
+<body>
+  <header class="bar"><div><strong>NIST Big Data Reader</strong><a href="/docs">API documentation</a></div></header>
+  <main>
+    <h1>Ask the Big Data guide</h1>
+    <p class="description">Get answers from NIST SP 1500-1r2 with <a href="/source.pdf" target="_blank" rel="noopener">source PDF</a> citations.</p>
+    <form id="ask-form">
+      <label for="question">Question</label>
+      <textarea id="question" name="question" maxlength="2000" required placeholder="What does data governance mean?"></textarea>
+      <div class="submit"><button id="send" type="submit">Ask question</button><span id="status" role="status"></span></div>
+    </form>
+    <div class="examples" aria-label="Example questions">
+      <button type="button">What is Big Data according to NIST?</button>
+      <button type="button">What does data governance mean?</button>
+      <button type="button">What is the cafeteria menu at NIST today?</button>
+    </div>
+    <section class="result" id="result" aria-labelledby="result-heading" hidden>
+      <h2 id="result-heading">Answer</h2>
+      <p id="answer"></p>
+      <div id="sources" hidden><h3>Source excerpts</h3><div id="citations"></div></div>
+      <div id="feedback" class="feedback" hidden>
+        <p class="feedback-label">Was this response helpful?</p>
+        <div class="feedback-actions">
+          <button type="button" data-rating="up" aria-pressed="false">👍 Helpful</button>
+          <button type="button" data-rating="down" aria-pressed="false">👎 Unhelpful</button>
+          <span id="feedback-status" role="status"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script>
+    const form = document.querySelector("#ask-form");
+    const question = document.querySelector("#question");
+    const send = document.querySelector("#send");
+    const statusLine = document.querySelector("#status");
+    const result = document.querySelector("#result");
+    const heading = document.querySelector("#result-heading");
+    const answer = document.querySelector("#answer");
+    const sources = document.querySelector("#sources");
+    const citations = document.querySelector("#citations");
+
+    const feedback = document.querySelector("#feedback");
+    const feedbackStatus = document.querySelector("#feedback-status");
+    const voteButtons = feedback.querySelectorAll("button[data-rating]");
+    let currentVote = null;
+
+    voteButtons.forEach((button) => {
+      button.addEventListener("click", async () => {
+        const vote = currentVote;
+        if (!vote) return;
+        voteButtons.forEach((item) => { item.disabled = true; });
+        feedbackStatus.textContent = "Saving…";
+        try {
+          const response = await fetch("/feedback", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...vote, rating: button.dataset.rating }),
+          });
+          if (!response.ok) throw new Error("Could not save feedback.");
+          const saved = await response.json();
+          if (!saved.saved) throw new Error("Could not save feedback.");
+          if (currentVote !== vote) return;
+          voteButtons.forEach((item) => {
+            item.setAttribute("aria-pressed", String(item.dataset.rating === saved.rating));
+          });
+          feedbackStatus.textContent = "Feedback saved.";
+        } catch (error) {
+          if (currentVote === vote) feedbackStatus.textContent = "Could not save feedback. Try again.";
+        } finally {
+          if (currentVote === vote) voteButtons.forEach((item) => { item.disabled = false; });
+        }
+      });
+    });
+
+    document.querySelectorAll(".examples button").forEach((button) => {
+      button.addEventListener("click", () => {
+        question.value = button.textContent;
+        question.focus();
+      });
+    });
+
+    function showResult(payload, askedQuestion) {
+      const labels = {
+        answered: "Answer",
+        insufficient_evidence: "Insufficient evidence",
+        generation_error: "Answer unavailable",
+      };
+      heading.textContent = labels[payload.status] || "Answer unavailable";
+      answer.textContent = payload.answer || "The server did not provide an answer.";
+      citations.replaceChildren();
+      for (const citation of payload.citations || []) {
+        if (!Number.isInteger(citation.pdf_page) || citation.pdf_page < 1) continue;
+        const card = document.createElement("article");
+        card.className = "citation";
+        const link = document.createElement("a");
+        link.href = "/source.pdf#page=" + citation.pdf_page;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = citation.document + " · PDF page " + citation.pdf_page;
+        const quote = document.createElement("blockquote");
+        const highlight = document.createElement("mark");
+        highlight.textContent = citation.quote.replaceAll("\uF8E7", "—");
+        quote.append(highlight);
+        card.append(link, quote);
+        citations.append(card);
+      }
+      sources.hidden = citations.childElementCount === 0;
+      const canVote = ["answered", "insufficient_evidence"].includes(payload.status);
+      currentVote = canVote ? {
+        response_id: crypto.randomUUID(),
+        question: askedQuestion,
+        answer_status: payload.status,
+        answer: payload.answer,
+        citations: payload.citations || [],
+      } : null;
+      feedback.hidden = !canVote;
+      feedbackStatus.textContent = "";
+      voteButtons.forEach((item) => {
+        item.disabled = false;
+        item.setAttribute("aria-pressed", "false");
+      });
+      result.hidden = false;
+    }
+
+    async function readAnswer(response) {
+      if (!response.ok || !response.body) throw new Error("The API could not process the question.");
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      try {
+        while (true) {
+          const { value, done } = await reader.read();
+          buffer += decoder.decode(value, { stream: !done });
+          const frames = buffer.split("\n\n");
+          buffer = frames.pop();
+          for (const frame of frames) {
+            const lines = frame.split("\n");
+            const event = lines.find((line) => line.startsWith("event: "))?.slice(7);
+            const data = lines.find((line) => line.startsWith("data: "))?.slice(6);
+            if (!data) continue;
+            const payload = JSON.parse(data);
+            if (event === "result") return payload;
+            if (event === "progress") {
+              statusLine.textContent = payload.stage === "retrieving"
+                ? "Finding source passages…"
+                : "Generating answer…";
+            }
+          }
+          if (done) throw new Error("The connection closed before an answer arrived.");
+        }
+      } finally {
+        await reader.cancel();
+      }
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const value = question.value.trim();
+      if (send.disabled) return;
+      if (!value) {
+        statusLine.textContent = "Enter a question.";
+        question.focus();
+        return;
+      }
+      send.disabled = true;
+      result.hidden = true;
+      currentVote = null;
+      statusLine.textContent = "Connecting…";
+      try {
+        const response = await fetch("/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: value, stream: true }),
+        });
+        showResult(await readAnswer(response), value);
+        statusLine.textContent = "Done.";
+      } catch (error) {
+        statusLine.textContent = error.message;
+      } finally {
+        send.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

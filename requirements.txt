@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+pydantic>=2,<3
+pypdf
+PyMuPDF
+faiss-cpu
+rank-bm25
+sentence-transformers

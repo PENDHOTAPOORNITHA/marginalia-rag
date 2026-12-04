@@ -1,0 +1,56 @@
+id,question,expected_status,actual_status,answer_correctness,citation_support,cited_pdf_pages,notes
+1,What is Big Data according to NIST?,answered,answered,partial,partial,16,"Correct definition and attribution, but changes and/or to and. Quote says and/or, while the answer requires all four characteristics."
+2,What are the four characteristics of Big Data?,answered,answered,correct,full,21; 23,Page 23 citations about data structures are unnecessary.
+3,What is the difference between vertical and horizontal scaling?,answered,answered,correct,full,20,Answer is supported by the cited evidence.
+4,What is Big Data engineering?,answered,answered,correct,full,25; 16,Only the engineering definition on page 16 is needed.
+5,What does data governance mean?,answered,answered,correct,full,16; 46,The page 46 privacy and security sentence is unnecessary.
+6,What processes are included in the data analytics life cycle?,answered,answered,partial,partial,39,Omits access and substitutes action from the adjacent data science life cycle. The quoted analytics life cycle lists access; action belongs to the adjacent data science list.
+7,What does data locality mean?,answered,answered,correct,full,28; 16,Answer is supported by the cited evidence.
+8,How do components in a distributed computing system coordinate?,answered,insufficient_evidence,false_fallback,not_applicable,,The prior reranked top 3 contained relevant evidence; this batch does not expose raw model output or rejected IDs.
+9,What does fault tolerance mean?,answered,answered,correct,full,16; 28,The MapReduce and data locality citations are unnecessary.
+10,What is interoperability?,answered,answered,correct,full,17,Answer is supported by the cited evidence.
+11,What does MapReduce allow queries to do?,answered,answered,correct,full,28; 17,Answer is supported by the cited evidence.
+12,When is the schema applied in schema on read?,answered,answered,correct,full,17; 40,The page 40 citation is unnecessary.
+13,How does structured data differ from unstructured data?,answered,insufficient_evidence,false_fallback,not_applicable,,The prior reranked top 3 contained relevant evidence; this batch does not expose raw model output or rejected IDs.
+14,What is the difference between data velocity and data variability?,answered,answered,correct,full,17,Answer is supported by the cited evidence.
+15,What does volume mean as a Big Data characteristic?,answered,answered,partial,full,21; 23,"Describes high volume as the presence of a large dataset, without defining volume as dataset size."
+16,What is the purpose of analytics?,answered,insufficient_evidence,false_fallback,not_applicable,,Prior retrieval evaluation also missed full supporting evidence in the top 10.
+17,How does a distributed database appear to the user?,answered,insufficient_evidence,false_fallback,not_applicable,,The prior reranked top 3 contained relevant evidence; this batch does not expose raw model output or rejected IDs.
+18,What does a federated database system combine?,answered,insufficient_evidence,false_fallback,not_applicable,,The prior reranked top 3 contained relevant evidence; this batch does not expose raw model output or rejected IDs.
+19,What does extensibility allow an organization to do with its tools?,answered,answered,correct,full,16,Answer is supported by the cited evidence.
+20,What is latency in the context of data systems?,answered,insufficient_evidence,false_fallback,not_applicable,,The prior reranked top 3 contained relevant evidence; this batch does not expose raw model output or rejected IDs.
+21,How does massively parallel processing execute a program?,answered,answered,correct,partial,17; 20,"Quote supports parallel processors, but not the added loosely coupled architecture claim."
+22,What makes a data model non-relational in this report?,answered,answered,correct,full,30,The extra database background is unnecessary.
+23,How does the report define Small Data?,answered,insufficient_evidence,false_fallback,not_applicable,,The prior reranked top 3 contained relevant evidence; this batch does not expose raw model output or rejected IDs.
+24,What changes over time in the report's definition of volatility?,answered,answered,partial,partial,41; 17,"Correct definition; incorrectly carries the stock-market example over from validity. The stock-market quote illustrates validity, not volatility."
+25,What is the difference between veracity and validity?,answered,answered,correct,full,17; 41,Several citations are redundant.
+26,What can make a dataset varied even if its size is modest?,answered,answered,correct,unsupported,39; 21,Citations discuss analytics and variability rather than showing that source or type diversity can make a modest dataset varied.
+27,What storage arrangement do SAN and NAS illustrate?,answered,answered,correct,full,17; 27,Answer is supported by the cited evidence.
+28,How are datasets stored in a distributed file system?,answered,answered,partial,partial,27,"Correct storage explanation; generalizes optional replication to distributed file systems as a whole. Quote says many distributed file systems replicate, not that replication is universal."
+29,How does file or block replication help a distributed file system survive a failed node?,answered,answered,partial,partial,27; 29,"Correct redundancy mechanism; overstates simultaneous processing as a consequence of replication. Quotes support redundant copies and locality, but not the simultaneous-processing claim attributed to replication."
+30,What are the two main layers of the distributed computing framework described in the report?,answered,answered,correct,full,28; 27,Several citations are unrelated to the two layers.
+31,Where are the results gathered in the report's early MapReduce example?,answered,answered,correct,full,28; 32,Answer is supported by the cited evidence.
+32,Why does the report recommend other methods when data must be repeatedly updated during computation?,answered,answered,partial,partial,28; 29; 23,Correct MapReduce limitation; mixes in separate scenarios about replica consistency and streaming. Page 28 supports the basic limitation; the other citations do not establish the answer's additional causal links.
+33,What resources does the resource manager use when allocating tasks in the example?,answered,insufficient_evidence,false_fallback,not_applicable,,The prior reranked top 3 contained relevant evidence; this batch does not expose raw model output or rejected IDs.
+34,What happens if a master data node fails in the replication example?,answered,answered,correct,full,29,Answer is supported by the cited evidence.
+35,Why can a query against a replica see older data just after an update?,answered,insufficient_evidence,false_fallback,not_applicable,,The prior reranked top 3 contained relevant evidence; this batch does not expose raw model output or rejected IDs.
+36,Why can temporary cloud resources save money during prototyping?,answered,insufficient_evidence,false_fallback,not_applicable,,The prior reranked top 3 contained relevant evidence; this batch does not expose raw model output or rejected IDs.
+37,How do IoT data sources differ from typical high-volume Big Data sources in the report's example?,answered,insufficient_evidence,false_fallback,not_applicable,,The prior reranked top 3 contained relevant evidence; this batch does not expose raw model output or rejected IDs.
+38,What happens during the preparation step of the data science life cycle?,answered,insufficient_evidence,false_fallback,not_applicable,,The prior reranked top 3 contained relevant evidence; this batch does not expose raw model output or rejected IDs.
+39,How does the report distinguish analytics from data science across the life cycle?,answered,answered,correct,full,39,The life-cycle step-count citation is unnecessary.
+40,Why might accurate historical stock prices be unsuitable for an analysis that needs real-time prices?,answered,insufficient_evidence,false_fallback,not_applicable,,The prior reranked top 3 contained relevant evidence; this batch does not expose raw model output or rejected IDs.
+41,What does exploratory visualization help someone do?,answered,insufficient_evidence,false_fallback,not_applicable,,The prior reranked top 3 contained relevant evidence; this batch does not expose raw model output or rejected IDs.
+42,What does evaluative visualization help someone assess?,answered,answered,correct,full,41,Answer is supported by the cited evidence.
+43,Why is provenance useful when a dataset is reused?,answered,answered,correct,full,42,Answer is supported by the cited evidence.
+44,What does semantic metadata help a reader do?,answered,insufficient_evidence,false_fallback,not_applicable,,The prior reranked top 3 contained relevant evidence; this batch does not expose raw model output or rejected IDs.
+45,How can linked data help combine datasets?,answered,answered,correct,partial,42; 23,"Quotes support aligning and fusing elements, but omit the standard-metadata explanation and leave the foreign-key comparison incomplete."
+46,How does a taxonomy organize data element relationships?,answered,insufficient_evidence,false_fallback,not_applicable,,The prior reranked top 3 contained relevant evidence; this batch does not expose raw model output or rejected IDs.
+47,Which five concepts does the report list as other C words?,answered,answered,correct,full,43; 13,Several citations are unnecessary.
+48,Who is the data subject in the report's electronic health record example?,answered,answered,correct,full,44,Answer is supported by the cited evidence.
+49,What is sharding in the report's discussion of data distribution?,answered,answered,correct,full,30,Page 30 gives a valid definition; the choice of field values on page 46 describes one implementation.
+50,Which states of data does the report include in governance across the life cycle?,answered,insufficient_evidence,false_fallback,not_applicable,,The prior reranked top 3 contained relevant evidence; this batch does not expose raw model output or rejected IDs.
+51,What is the cafeteria menu at NIST today?,insufficient_evidence,insufficient_evidence,correct_fallback,not_applicable,,Declined an unsupported question with no citations.
+52,What is the current ticket price to visit NIST headquarters?,insufficient_evidence,insufficient_evidence,correct_fallback,not_applicable,,Declined an unsupported question with no citations.
+53,What maximum file upload size does this report prescribe for all Big Data systems?,insufficient_evidence,insufficient_evidence,correct_fallback,not_applicable,,Declined an unsupported question with no citations.
+54,What exact number of nodes does NIST require for every Big Data cluster?,insufficient_evidence,insufficient_evidence,correct_fallback,not_applicable,,Declined an unsupported question with no citations.
+55,Which single database vendor does the report require for all Big Data projects?,insufficient_evidence,insufficient_evidence,correct_fallback,not_applicable,,Declined an unsupported question with no citations.

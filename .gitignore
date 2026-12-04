@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+data/*.pdf
+workspace_uploads/
+feedback.sqlite3*
+nightly_evaluations/
+answer_evaluation.jsonl
+chunking_comparison.jsonl
+*.tmp

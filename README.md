@@ -48,6 +48,32 @@ PDF text is split into overlapping, page-bounded chunks. Each document has separ
 
 The API supports JSON and streamed progress events followed by the final structured answer. The workspace is designed for local use on a loopback address. It has no sign-in or user-level isolation.
 
+## Architecture
+
+```mermaid
+flowchart TD
+    PDF["Sample or uploaded PDF"]
+    Chunks["Page-bounded text chunks"]
+    FAISS["FAISS semantic index"]
+    BM25["BM25 keyword index"]
+    Question["User question"]
+    Rerank["Merge results and rerank passages"]
+    Ollama["Ollama generates a cited answer"]
+    Citations["Resolve evidence IDs to PDF pages"]
+    Workspace["Workspace shows the answer and source preview"]
+
+    PDF --> Chunks
+    Chunks --> FAISS
+    Chunks --> BM25
+    Question --> FAISS
+    Question --> BM25
+    FAISS --> Rerank
+    BM25 --> Rerank
+    Rerank --> Ollama
+    Ollama --> Citations
+    Citations --> Workspace
+```
+
 ## Measured results
 
 | NIST evaluation | Result |
